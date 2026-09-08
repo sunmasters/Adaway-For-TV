@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:title="@string/tv_action_settings">
+
+    <PreferenceCategory app:title="@string/pref_general_category">
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/pref_vpn_service_on_boot_def"
+            app:icon="@drawable/ic_vpn_key_24dp"
+            app:key="@string/pref_vpn_service_on_boot_key"
+            app:title="@string/pref_vpn_service_on_boot" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/pref_vpn_watchdog_enabled_def"
+            app:key="@string/pref_vpn_watchdog_enabled_key"
+            app:summary="@string/pref_vpn_service_monitor_description"
+            app:title="@string/pref_vpn_service_monitor" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/pref_enable_ipv6_def"
+            app:icon="@drawable/ic_ipv6_24dp"
+            app:key="@string/pref_enable_ipv6_key"
+            app:title="@string/pref_enable_ipv6" />
+
+        <ListPreference
+            app:defaultValue="@string/pref_dark_theme_mode_def"
+            app:entries="@array/pref_dark_theme_modes"
+            app:entryValues="@array/pref_dark_theme_mode_entry_values"
+            app:icon="@drawable/ic_brightness_medium_24dp"
+            app:key="@string/pref_dark_theme_mode_key"
+            app:title="@string/pref_dark_theme"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/pref_update_app_category">
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/pref_update_check_app_startup_def"
+            app:key="@string/pref_update_check_app_startup_key"
+            app:title="@string/pref_update_check_app_startup" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/pref_update_check_app_daily_def"
+            app:key="@string/pref_update_check_app_daily_key"
+            app:title="@string/pref_update_check_app_daily" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/pref_update_include_beta_releases_def"
+            app:key="@string/pref_update_include_beta_releases_key"
+            app:title="@string/pref_update_include_beta_releases" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/pref_update_hosts_category">
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/pref_update_check_def"
+            app:key="@string/pref_update_check_key"
+            app:title="@string/pref_update_check" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/pref_update_check_hosts_daily_def"
+            app:key="@string/pref_update_check_hosts_daily_key"
+            app:title="@string/pref_update_check_hosts_daily" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/pref_automatic_update_daily_def"
+            app:dependency="@string/pref_update_check_hosts_daily_key"
+            app:key="@string/pref_automatic_update_daily_key"
+            app:title="@string/pref_update_sync_on_update" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/pref_update_only_on_wifi_def"
+            app:dependency="@string/pref_update_check_hosts_daily_key"
+            app:key="@string/pref_update_only_on_wifi_key"
+            app:title="@string/pref_update_sync_unmetered_only" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/pref_debug_category">
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/pref_enable_telemetry_def"
+            app:icon="@drawable/outline_cloud_upload_24"
+            app:key="@string/pref_enable_telemetry_key"
+            app:summary="@string/pref_enable_telemetry_summary"
+            app:title="@string/pref_enable_telemetry" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/pref_enable_debug_def"
+            app:icon="@drawable/ic_bug_report_24dp"
+            app:key="@string/pref_enable_debug_key"
+            app:summary="@string/pref_enable_debug_summary"
+            app:title="@string/pref_enable_debug" />
+    </PreferenceCategory>
+
+</PreferenceScreen>
