@@ -26,6 +26,39 @@
         <item name="android:statusBarColor">?colorPrimary</item>
     </style>
 
+    <style name="Theme.AdAway.NoActionBar.TvSettings" parent="Theme.AdAway.NoActionBar">
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay</item>
+    </style>
+
+    <style name="TvActionCard">
+        <item name="android:layout_width">152dp</item>
+        <item name="android:layout_height">130dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/tv_card_bg</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:layout_marginEnd">18dp</item>
+        <item name="android:stateListAnimator">@animator/tv_card_scale</item>
+    </style>
+
+    <style name="TvActionCardIcon">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:tint">@android:color/white</item>
+    </style>
+
+    <style name="TvActionCardLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">2</item>
+    </style>
+
     <style name="Theme.AdAway.NoActionBar.Red" parent="Theme.MaterialComponents.NoActionBar">
         <item name="colorPrimary">@color/welcomeBackground</item>
         <item name="colorPrimaryVariant">@color/primaryVariant</item>

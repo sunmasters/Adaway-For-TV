@@ -4,96 +4,199 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="32dp"
-    android:gravity="center_horizontal"
-    android:background="?attr/colorSurface">
+    android:background="?attr/colorSurface"
+    android:paddingStart="56dp"
+    android:paddingEnd="56dp"
+    android:paddingTop="48dp"
+    android:paddingBottom="40dp">
 
-    <TextView
-        android:id="@+id/tv_status_text"
-        android:layout_width="wrap_content"
+    <!-- Status hero -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textAppearance="?attr/textAppearanceHeadline4"
-        android:text="AdAway"
-        android:layout_marginBottom="32dp"/>
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="24dp">
 
-    <TextView
-        android:id="@+id/tv_state_detail"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textAppearance="?attr/textAppearanceBody1"
-        android:layout_marginBottom="32dp"
-        tools:text="Status: Idle"/>
+        <ImageView
+            android:id="@+id/iv_shield"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:src="@drawable/ic_shield_48dp"
+            android:contentDescription="@string/tv_home_protected" />
 
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginStart="32dp">
+
+            <TextView
+                android:id="@+id/tv_status_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="?attr/textAppearanceHeadline3"
+                android:textStyle="bold"
+                tools:text="Protected" />
+
+            <TextView
+                android:id="@+id/tv_state_detail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="?attr/textAppearanceBody1"
+                android:alpha="0.7"
+                android:layout_marginTop="6dp"
+                tools:text="VPN active" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/progress_bar"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="16dp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Primary action -->
     <Button
         android:id="@+id/btn_toggle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Toggle AdBlocking"
-        android:padding="16dp"
+        android:layout_marginTop="32dp"
+        android:minWidth="320dp"
+        android:minHeight="64dp"
+        android:paddingStart="32dp"
+        android:paddingEnd="32dp"
+        android:textSize="18sp"
         android:focusable="true"
+        android:focusedByDefault="true"
         android:nextFocusDown="@id/btn_update"
-        android:layout_marginBottom="16dp"/>
+        tools:text="Enable ad blocking" />
+
+    <!-- Spacer -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Action row (scrolls horizontally so all cards are reachable) -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:layout_marginBottom="8dp"
+        android:clipToPadding="false"
+        android:paddingEnd="8dp"
+        android:scrollbars="none"
+        android:focusable="false">
 
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
-        <Button
+        <LinearLayout
             android:id="@+id/btn_update"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Update"
-            android:focusable="true"
-            android:nextFocusRight="@id/btn_sync"
+            style="@style/TvActionCard"
             android:nextFocusUp="@id/btn_toggle"
-            android:layout_marginEnd="16dp"/>
+            android:nextFocusRight="@id/btn_sync">
 
-        <Button
+            <ImageView
+                style="@style/TvActionCardIcon"
+                android:src="@drawable/ic_get_app_24dp"
+                android:contentDescription="@string/tv_action_update" />
+
+            <TextView
+                style="@style/TvActionCardLabel"
+                android:text="@string/tv_action_update" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/btn_sync"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Sync"
-            android:focusable="true"
-            android:nextFocusLeft="@id/btn_update"
+            style="@style/TvActionCard"
             android:nextFocusUp="@id/btn_toggle"
-            android:nextFocusDown="@id/btn_dns_monitor"/>
+            android:nextFocusLeft="@id/btn_update"
+            android:nextFocusRight="@id/btn_dns_monitor">
+
+            <ImageView
+                style="@style/TvActionCardIcon"
+                android:src="@drawable/ic_sync_24dp"
+                android:contentDescription="@string/tv_action_sync" />
+
+            <TextView
+                style="@style/TvActionCardLabel"
+                android:text="@string/tv_action_sync" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btn_dns_monitor"
+            style="@style/TvActionCard"
+            android:nextFocusUp="@id/btn_toggle"
+            android:nextFocusLeft="@id/btn_sync"
+            android:nextFocusRight="@id/btn_sources">
+
+            <ImageView
+                style="@style/TvActionCardIcon"
+                android:src="@drawable/ic_outline_rule_24"
+                android:contentDescription="@string/tv_action_dns_monitor" />
+
+            <TextView
+                style="@style/TvActionCardLabel"
+                android:text="@string/tv_action_dns_monitor" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btn_sources"
+            style="@style/TvActionCard"
+            android:nextFocusUp="@id/btn_toggle"
+            android:nextFocusLeft="@id/btn_dns_monitor"
+            android:nextFocusRight="@id/btn_support_dev">
+
+            <ImageView
+                style="@style/TvActionCardIcon"
+                android:src="@drawable/ic_collections_bookmark_24dp"
+                android:contentDescription="@string/hosts_title" />
+
+            <TextView
+                style="@style/TvActionCardLabel"
+                android:text="@string/hosts_title" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btn_support_dev"
+            style="@style/TvActionCard"
+            android:nextFocusUp="@id/btn_toggle"
+            android:nextFocusLeft="@id/btn_sources"
+            android:nextFocusRight="@id/btn_settings">
+
+            <ImageView
+                style="@style/TvActionCardIcon"
+                android:src="@drawable/baseline_favorite_24"
+                android:contentDescription="@string/tv_action_support_dev" />
+
+            <TextView
+                style="@style/TvActionCardLabel"
+                android:text="@string/tv_action_support_dev" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btn_settings"
+            style="@style/TvActionCard"
+            android:layout_marginEnd="0dp"
+            android:nextFocusUp="@id/btn_toggle"
+            android:nextFocusLeft="@id/btn_support_dev">
+
+            <ImageView
+                style="@style/TvActionCardIcon"
+                android:src="@drawable/ic_settings_24dp"
+                android:contentDescription="@string/tv_action_settings" />
+
+            <TextView
+                style="@style/TvActionCardLabel"
+                android:text="@string/tv_action_settings" />
+        </LinearLayout>
     </LinearLayout>
-
-    <Button
-        android:id="@+id/btn_dns_monitor"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="DNS Monitor"
-        android:focusable="true"
-        android:nextFocusUp="@id/btn_update"
-        android:nextFocusDown="@id/btn_sources"
-        android:layout_marginTop="16dp"/>
-
-    <Button
-        android:id="@+id/btn_sources"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/hosts_title"
-        android:focusable="true"
-        android:nextFocusUp="@id/btn_dns_monitor"
-        android:nextFocusDown="@id/btn_support_dev"
-        android:layout_marginTop="16dp"/>
-
-    <Button
-        android:id="@+id/btn_support_dev"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Support Dev"
-        android:focusable="true"
-        android:nextFocusUp="@id/btn_sources"
-        android:layout_marginTop="16dp"/>
-
-    <ProgressBar
-        android:id="@+id/progress_bar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:visibility="gone"/>
+    </HorizontalScrollView>
 
 </LinearLayout>

@@ -5,6 +5,7 @@ import android.net.VpnService;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -22,6 +23,7 @@ import org.adaway.model.adblocking.AdBlockMethod;
 
 import org.adaway.ui.hosts.TvHostsSourcesActivity;
 import org.adaway.ui.log.TvLogActivity;
+import org.adaway.ui.prefs.TvPrefsActivity;
 import org.adaway.ui.support.SupportDevDialog;
 
 import static org.adaway.model.adblocking.AdBlockMethod.VPN;
@@ -29,14 +31,16 @@ import static org.adaway.model.adblocking.AdBlockMethod.VPN;
 public class TvHomeActivity extends AppCompatActivity {
 
     private HomeViewModel homeViewModel;
+    private ImageView shieldIcon;
     private TextView statusText;
     private TextView stateDetailText;
     private Button toggleButton;
-    private Button updateButton;
-    private Button syncButton;
-    private Button dnsMonitorButton;
-    private Button sourcesButton;
-    private Button supportDevButton;
+    private View updateButton;
+    private View syncButton;
+    private View dnsMonitorButton;
+    private View sourcesButton;
+    private View supportDevButton;
+    private View settingsButton;
     private ProgressBar progressBar;
     
     private ActivityResultLauncher<Intent> prepareVpnLauncher;
@@ -52,6 +56,7 @@ public class TvHomeActivity extends AppCompatActivity {
             PreferenceHelper.setAbBlockMethod(this, VPN);
         }
 
+        shieldIcon = findViewById(R.id.iv_shield);
         statusText = findViewById(R.id.tv_status_text);
         stateDetailText = findViewById(R.id.tv_state_detail);
         toggleButton = findViewById(R.id.btn_toggle);
@@ -60,6 +65,7 @@ public class TvHomeActivity extends AppCompatActivity {
         dnsMonitorButton = findViewById(R.id.btn_dns_monitor);
         sourcesButton = findViewById(R.id.btn_sources);
         supportDevButton = findViewById(R.id.btn_support_dev);
+        settingsButton = findViewById(R.id.btn_settings);
         progressBar = findViewById(R.id.progress_bar);
 
         homeViewModel = new ViewModelProvider(this).get(HomeViewModel.class);
@@ -74,6 +80,7 @@ public class TvHomeActivity extends AppCompatActivity {
         dnsMonitorButton.setOnClickListener(v -> startActivity(new Intent(this, TvLogActivity.class)));
         sourcesButton.setOnClickListener(v -> startActivity(new Intent(this, TvHostsSourcesActivity.class)));
         supportDevButton.setOnClickListener(v -> SupportDevDialog.show(this));
+        settingsButton.setOnClickListener(v -> startActivity(new Intent(this, TvPrefsActivity.class)));
         
         prepareVpnLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
             if (result.getResultCode() == RESULT_OK) {
@@ -85,8 +92,10 @@ public class TvHomeActivity extends AppCompatActivity {
     }
     
     private void updateStatus(boolean isBlocked) {
-        statusText.setText(isBlocked ? "AdBlocking: Enabled" : "AdBlocking: Disabled");
-        toggleButton.setText(isBlocked ? "Disable AdBlocking" : "Enable AdBlocking");
+        statusText.setText(isBlocked ? R.string.tv_home_protected : R.string.tv_home_not_protected);
+        toggleButton.setText(isBlocked ? R.string.tv_home_disable : R.string.tv_home_enable);
+        int shieldColor = getResources().getColor(isBlocked ? R.color.allowed : R.color.blocked, getTheme());
+        shieldIcon.setColorFilter(shieldColor);
     }
 
     private void checkFirstStep() {
