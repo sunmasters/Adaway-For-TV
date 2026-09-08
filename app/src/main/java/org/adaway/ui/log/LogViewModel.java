@@ -187,10 +187,18 @@ public class LogViewModel extends AndroidViewModel {
         if (entries == null) {
             return;
         }
-        // Update entry type
-        List<LogEntry> updatedEntries = entries.stream()
-                .map(entry -> entry.getHost().equals(host) ? new LogEntry(host, type) : entry)
-                .collect(Collectors.toList());
+        // Update entry type (handle wildcard patterns)
+        List<LogEntry> updatedEntries;
+        if (host.startsWith("*.")) {
+            String suffix = host.substring(1); // e.g., ".ads.example.com"
+            updatedEntries = entries.stream()
+                    .map(entry -> entry.getHost().endsWith(suffix) ? new LogEntry(entry.getHost(), type) : entry)
+                    .collect(Collectors.toList());
+        } else {
+            updatedEntries = entries.stream()
+                    .map(entry -> entry.getHost().equals(host) ? new LogEntry(host, type) : entry)
+                    .collect(Collectors.toList());
+        }
         // Post new values
         this.logEntries.postValue(updatedEntries);
     }

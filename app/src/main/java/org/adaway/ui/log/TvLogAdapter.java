@@ -48,13 +48,13 @@ public class TvLogAdapter extends ListAdapter<LogEntry, TvLogAdapter.ViewHolder>
     class ViewHolder extends RecyclerView.ViewHolder {
         private final ImageView statusIcon;
         private final TextView hostName;
-        private final TextView timestamp;
+        private final TextView statusLabel;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             statusIcon = itemView.findViewById(R.id.iv_status_icon);
             hostName = itemView.findViewById(R.id.tv_host_name);
-            timestamp = itemView.findViewById(R.id.tv_timestamp);
+            statusLabel = itemView.findViewById(R.id.tv_status_label);
 
             itemView.setOnClickListener(v -> {
                 int position = getBindingAdapterPosition();
@@ -66,25 +66,25 @@ public class TvLogAdapter extends ListAdapter<LogEntry, TvLogAdapter.ViewHolder>
 
         public void bind(LogEntry entry) {
             hostName.setText(entry.getHost());
-            
-            // Format timestamp - LogEntry doesn't have getTimestamp currently available in the public model shown.
-            // Assuming it might be added or we just skip it for now if not available.
-            // Checking LogEntry.java content again... it ONLY has host and type.
-            // So we can't show timestamp.
-            timestamp.setVisibility(View.GONE);
 
-            // Set icon based on status
+            // Set icon and status label based on list status
             ListType type = entry.getType();
-            if (type != null && type == ListType.BLOCKED) {
+            int color;
+            if (type == ListType.BLOCKED) {
                 statusIcon.setImageResource(R.drawable.baseline_block_24);
-                statusIcon.setColorFilter(context.getResources().getColor(R.color.blocked, null));
-            } else if (type != null && type == ListType.ALLOWED) {
+                color = context.getColor(R.color.blocked);
+                statusLabel.setText(R.string.tv_dns_blocked);
+            } else if (type == ListType.ALLOWED) {
                 statusIcon.setImageResource(R.drawable.baseline_check_24);
-                statusIcon.setColorFilter(context.getResources().getColor(R.color.allowed, null));
+                color = context.getColor(R.color.allowed);
+                statusLabel.setText(R.string.tv_dns_allowed);
             } else {
-                statusIcon.setImageResource(R.drawable.dot_outline);
-                statusIcon.clearColorFilter();
+                statusIcon.setImageResource(R.drawable.ic_circle_filled_24);
+                color = 0x99FFFFFF; // muted white for "seen"
+                statusLabel.setText(R.string.tv_dns_seen);
             }
+            statusIcon.setColorFilter(color);
+            statusLabel.setTextColor(color);
         }
     }
 

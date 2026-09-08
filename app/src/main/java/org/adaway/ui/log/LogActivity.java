@@ -41,6 +41,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.adaway.R;
 import org.adaway.databinding.LogActivityBinding;
 import org.adaway.databinding.LogRedirectDialogBinding;
@@ -168,13 +171,8 @@ public class LogActivity extends AppCompatActivity implements LogViewCallback {
         if (this.mViewModel == null || this.mApplySnackbar == null) {
             return;
         }
-        // Check type other than redirection
-        if (type != ListType.REDIRECTED) {
-            // Insert list item
-            this.mViewModel.addListItem(hostName, type, null);
-            // Display snackbar notification
-            this.mApplySnackbar.notifyUpdateAvailable();
-        } else {
+        // Handle redirection type with IP dialog
+        if (type == ListType.REDIRECTED) {
             // Create dialog view
             LayoutInflater inflater = LayoutInflater.from(this);
             LogRedirectDialogBinding redirectBinding = LogRedirectDialogBinding.inflate(inflater);
@@ -210,7 +208,51 @@ public class LogActivity extends AppCompatActivity implements LogViewCallback {
             redirectBinding.redirectIp.addTextChangedListener(
                     new AlertDialogValidator(alertDialog, RegexUtils::isValidIP, false)
             );
+            return;
         }
+        // Handle blocked/allowed with wildcard options
+        List<String> wildcardOptions = getWildcardOptions(hostName);
+        if (wildcardOptions.isEmpty()) {
+            // No wildcard options, add exact match directly
+            this.mViewModel.addListItem(hostName, type, null);
+            this.mApplySnackbar.notifyUpdateAvailable();
+        } else {
+            // Show dialog with exact + wildcard options
+            String title = type == ListType.BLOCKED ? "Block hostname" : "Allow hostname";
+            String[] items = new String[1 + wildcardOptions.size()];
+            items[0] = hostName;
+            for (int i = 0; i < wildcardOptions.size(); i++) {
+                items[i + 1] = wildcardOptions.get(i);
+            }
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(title)
+                    .setItems(items, (dialog, which) -> {
+                        this.mViewModel.addListItem(items[which], type, null);
+                        this.mApplySnackbar.notifyUpdateAvailable();
+                    })
+                    .setNegativeButton(R.string.button_cancel, null)
+                    .show();
+        }
+    }
+
+    private static List<String> getWildcardOptions(String hostname) {
+        List<String> options = new ArrayList<>();
+        int dotIndex = hostname.indexOf('.');
+        while (dotIndex != -1) {
+            String wildcard = "*" + hostname.substring(dotIndex);
+            // Count dots - need at least 2 to prevent overly broad wildcards
+            int dotCount = 0;
+            for (int i = 0; i < wildcard.length(); i++) {
+                if (wildcard.charAt(i) == '.') {
+                    dotCount++;
+                }
+            }
+            if (dotCount >= 2) {
+                options.add(wildcard);
+            }
+            dotIndex = hostname.indexOf('.', dotIndex + 1);
+        }
+        return options;
     }
 
     @Override
