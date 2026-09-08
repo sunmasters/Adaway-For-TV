@@ -18,7 +18,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -66,6 +68,59 @@ public final class BackupImporter {
                 importBackup(context, backupUri);
             } catch (IOException e) {
                 Timber.e(e, "Failed to import backup.");
+                imported = false;
+            }
+            boolean successful = imported;
+            MAIN_THREAD_EXECUTOR.execute(() -> notifyImportEnd(context, successful));
+        });
+    }
+
+    /**
+     * Import a backup from its text content (e.g. pasted from the clipboard).
+     * <p>
+     * This is the Android TV alternative to {@link #importFromBackup(Context, Uri)} as TV devices
+     * have no document picker (Storage Access Framework).
+     *
+     * @param context    The application context.
+     * @param backupText The backup content.
+     */
+    @UiThread
+    public static void importFromText(Context context, String backupText) {
+        DISK_IO_EXECUTOR.execute(() -> {
+            boolean imported = true;
+            try {
+                importBackup(context, new JSONObject(backupText));
+            } catch (JSONException e) {
+                Timber.e(e, "Failed to parse backup text.");
+                imported = false;
+            }
+            boolean successful = imported;
+            MAIN_THREAD_EXECUTOR.execute(() -> notifyImportEnd(context, successful));
+        });
+    }
+
+    /**
+     * Import a backup from a file on the storage.
+     * <p>
+     * This is the Android TV alternative to {@link #importFromBackup(Context, Uri)} as TV devices
+     * have no document picker (Storage Access Framework).
+     *
+     * @param context    The application context.
+     * @param backupFile The backup file to read.
+     */
+    @UiThread
+    public static void importFromFile(Context context, File backupFile) {
+        DISK_IO_EXECUTOR.execute(() -> {
+            boolean imported = true;
+            try (BufferedReader reader = new BufferedReader(new FileReader(backupFile))) {
+                StringBuilder contentBuilder = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    contentBuilder.append(line);
+                }
+                importBackup(context, new JSONObject(contentBuilder.toString()));
+            } catch (JSONException | IOException e) {
+                Timber.e(e, "Failed to import backup from file.");
                 imported = false;
             }
             boolean successful = imported;

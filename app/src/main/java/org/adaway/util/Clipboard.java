@@ -35,4 +35,41 @@ public final class Clipboard {
                 LENGTH_SHORT
         ).show();
     }
+
+    /**
+     * Copy an arbitrary text to the clipboard (without any user notification).
+     *
+     * @param context The application context.
+     * @param text    The text to copy to the clipboard.
+     */
+    public static void copyToClipboard(Context context, String text) {
+        ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard == null) {
+            return;
+        }
+        clipboard.setPrimaryClip(ClipData.newPlainText("AdAway", text));
+    }
+
+    /**
+     * Get the current plain text content of the clipboard.
+     * <p>
+     * This is useful on devices (like Android TV) where the on-screen keyboard does not offer a
+     * paste action: the user copies the text on another device (clipboard sharing) then pastes it
+     * into a field with a dedicated button.
+     *
+     * @param context The application context.
+     * @return The trimmed clipboard text, or an empty string if the clipboard is empty.
+     */
+    public static String pasteFromClipboard(Context context) {
+        ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard == null || !clipboard.hasPrimaryClip()) {
+            return "";
+        }
+        ClipData clipData = clipboard.getPrimaryClip();
+        if (clipData == null || clipData.getItemCount() == 0) {
+            return "";
+        }
+        CharSequence text = clipData.getItemAt(0).coerceToText(context);
+        return text == null ? "" : text.toString().trim();
+    }
 }

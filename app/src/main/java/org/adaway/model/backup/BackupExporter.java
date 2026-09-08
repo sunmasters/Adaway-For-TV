@@ -13,12 +13,14 @@ import org.adaway.db.dao.HostsSourceDao;
 import org.adaway.db.entity.HostListItem;
 import org.adaway.db.entity.HostsSource;
 import org.adaway.util.AppExecutors;
+import org.adaway.util.Clipboard;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
@@ -68,6 +70,61 @@ public class BackupExporter {
             boolean successful = imported;
             String fileName = getFileNameFromUri(backupUri);
             MAIN_THREAD_EXECUTOR.execute(() -> notifyExportEnd(context, successful, fileName));
+        });
+    }
+
+    /**
+     * Export all user lists and hosts sources to the clipboard as backup text.
+     * <p>
+     * This is the Android TV alternative to {@link #exportToBackup(Context, Uri)} as TV devices
+     * have no document picker (Storage Access Framework).
+     *
+     * @param context The application context.
+     */
+    public static void exportToClipboard(Context context) {
+        DISK_IO_EXECUTOR.execute(() -> {
+            String backup = null;
+            try {
+                backup = makeBackup(context).toString(4);
+            } catch (JSONException e) {
+                Timber.e(e, "Failed to generate backup.");
+            }
+            String result = backup;
+            MAIN_THREAD_EXECUTOR.execute(() -> {
+                if (result == null) {
+                    Toast.makeText(context, context.getString(R.string.export_failed, ""), Toast.LENGTH_LONG).show();
+                } else {
+                    Clipboard.copyToClipboard(context, result);
+                    Toast.makeText(context, R.string.tv_backup_clipboard_success, Toast.LENGTH_LONG).show();
+                }
+            });
+        });
+    }
+
+    /**
+     * Export all user lists and hosts sources to a file on the storage.
+     * <p>
+     * This is the Android TV alternative to {@link #exportToBackup(Context, Uri)} as TV devices
+     * have no document picker (Storage Access Framework).
+     *
+     * @param context    The application context.
+     * @param backupFile The file to write the backup to.
+     */
+    public static void exportToFile(Context context, File backupFile) {
+        DISK_IO_EXECUTOR.execute(() -> {
+            boolean successful = true;
+            try (BufferedWriter writer = new BufferedWriter(new FileWriter(backupFile))) {
+                writer.write(makeBackup(context).toString(4));
+            } catch (JSONException | IOException e) {
+                Timber.e(e, "Failed to export backup to file.");
+                successful = false;
+            }
+            boolean result = successful;
+            MAIN_THREAD_EXECUTOR.execute(() -> Toast.makeText(
+                    context,
+                    context.getString(result ? R.string.export_success : R.string.export_failed, backupFile.getAbsolutePath()),
+                    Toast.LENGTH_LONG
+            ).show());
         });
     }
 
